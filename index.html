@@ -790,31 +790,40 @@
       }
 
       .ws-header {
-        border-bottom: 2px solid #1e293b;
-        padding-bottom: 3mm;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 2.5mm;
         margin-bottom: 3mm;
         display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
+        flex-direction: column;
+        gap: 1.5mm;
       }
 
       .ws-title {
-        font-size: 15pt;
+        font-size: 14.5pt;
         font-weight: 800;
         color: #0f172a;
+        line-height: 1.2;
+      }
+
+      .ws-subrow {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8mm;
       }
 
       .ws-subtitle {
-        font-size: 10pt;
-        color: #334155;
-        margin-top: 1mm;
+        font-size: 9.5pt;
+        font-weight: 500;
+        color: #475569;
       }
 
       .ws-meta {
         font-size: 9.5pt;
+        font-weight: 600;
         color: #1e293b;
         text-align: right;
-        line-height: 1.6;
+        white-space: nowrap;
       }
 
       /* 橫排 4 題 × 豎排 5 題（共 20 格） */
@@ -1705,14 +1714,14 @@
         }
       }).join('');
 
-      let html = `
+     let html = `
         <div class="ws-page">
           <div class="ws-header">
-            <div>
-              <div class="ws-title">${dict.wsTitle}</div>
+            <div class="ws-title">${dict.wsTitle}</div>
+            <div class="ws-subrow">
               <div class="ws-subtitle">${modeLabel}</div>
+              <div class="ws-meta">${dict.wsNameDate}</div>
             </div>
-            <div class="ws-meta">${dict.wsNameDate}</div>
           </div>
           <div class="ws-grid-4x5">${questionsGridHtml}</div>
           <div class="ws-footer">
