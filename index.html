@@ -35,7 +35,7 @@
       color: var(--text);
     }
 
-    /* 專業頂部品牌列：單行排列 */
+    /* 專業頂部品牌列：確保 Print / PDF 按鈕不因擠壓而消失 */
     .site-header {
       width: 100%;
       max-width: 820px;
@@ -48,9 +48,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       margin-bottom: 18px;
-      overflow-x: auto;
     }
 
     .brand-box {
@@ -58,7 +57,7 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
-      flex: 1 1 auto;
+      flex: 1 1 220px;
     }
 
     .brand-badge {
@@ -86,7 +85,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       flex-shrink: 0;
     }
 
@@ -789,7 +788,6 @@
         break-after: auto;
       }
 
-      /* 更新後的 Page 1 Header：上下兩層結構 */
       .ws-header {
         border-bottom: 2px solid #0f172a;
         padding-bottom: 2.5mm;
