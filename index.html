@@ -1040,7 +1040,6 @@
           'div-remainder': 'Division: With Remainder (Vertical)',
           'div-mixed': 'Division: Mixed (Exact & Remainder)',
           'div-exact': 'Division: Exact (÷ 1-digit)',
-          'mul-table-drill': 'Multiplication: Times Table Drill (2–9)',
           'mul-mixed': 'Multiplication: Mixed (1-digit & 2-digit × 1-digit)',
           'mul-single': 'Multiplication: 1-digit × 1-digit',
           'mul-double': 'Multiplication: 2-digit × 1-digit',
@@ -1210,7 +1209,6 @@
           'div-remainder': '除法：有餘數（直式）',
           'div-mixed': '除法：混合（整除 & 有餘數）',
           'div-exact': '除法：整除（÷ 單位數）',
-          'mul-table-drill': '乘法：九九乘數表 Drill（2～9）',
           'mul-mixed': '乘法：混合（單位數 & 雙位數 × 單位數）',
           'mul-single': '乘法：單位數 × 單位數',
           'mul-double': '乘法：雙位數 × 單位數',
@@ -1647,16 +1645,11 @@
         mulArea.style.display = 'flex';
         divArea.style.display = 'none';
 
-        if (effectiveMode === 'mul-table-drill') {
-          currentTop = Math.floor(Math.random() * 8) + 2;
-          currentBottom = Math.floor(Math.random() * 8) + 2;
-        } else {
-          const isDouble = effectiveMode === 'mul-double' || (effectiveMode === 'mul-mixed' && Math.random() < 0.5);
-          currentTop = isDouble
-            ? Math.floor(Math.random() * 90) + 10
-            : Math.floor(Math.random() * 8) + 2;
-          currentBottom = Math.floor(Math.random() * 8) + 2;
-        }
+        const isDouble = effectiveMode === 'mul-double' || (effectiveMode === 'mul-mixed' && Math.random() < 0.5);
+        currentTop = isDouble
+          ? Math.floor(Math.random() * 90) + 10
+          : Math.floor(Math.random() * 8) + 2;
+        currentBottom = Math.floor(Math.random() * 8) + 2;
 
         topEl.textContent = currentTop;
         bottomEl.textContent = currentBottom;
@@ -1667,7 +1660,6 @@
         divArea.style.display = 'flex';
 
         divisor = Math.floor(Math.random() * 8) + 2;
-        // 擴充商範圍至 2 ~ 45，涵蓋兩位數與三位數被除數
         expectedQuotient = Math.floor(Math.random() * 44) + 2;
 
         if (effectiveMode === 'div-remainder') {
