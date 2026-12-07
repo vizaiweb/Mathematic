@@ -35,69 +35,79 @@
       color: var(--text);
     }
 
-    /* 專業頂部品牌列 */
+   /* 專業頂部品牌列：強制單行排列，避免英文副標題把按鈕擠換行 */
     .site-header {
       width: 100%;
       max-width: 820px;
       background: var(--card-bg);
       border-radius: 0 0 14px 14px;
-      padding: 14px 18px;
+      padding: 12px 16px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
       border-bottom: 3px solid var(--primary);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
+      flex-wrap: nowrap;
       margin-bottom: 18px;
+      overflow-x: auto;
     }
 
     .brand-box {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .brand-badge {
       background: linear-gradient(135deg, var(--primary), #3b82f6);
       color: #fff;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13px;
       padding: 6px 10px;
       border-radius: 8px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .brand-subtitle {
       font-size: 12px;
       color: var(--muted);
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
 
     .print-opt {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       font-size: 12px;
       color: var(--muted);
       background: #f8fafc;
       border: 1px solid var(--border);
-      padding: 6px 9px;
+      padding: 6px 8px;
       border-radius: 7px;
       cursor: pointer;
       user-select: none;
+      white-space: nowrap;
     }
 
     .print-btn {
-      padding: 7px 12px;
-      font-size: 13px;
+      padding: 7px 11px;
+      font-size: 12.5px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       cursor: pointer;
@@ -105,6 +115,7 @@
       color: var(--text);
       font-weight: bold;
       transition: all 0.2s;
+      white-space: nowrap;
     }
 
     .print-btn:hover {
@@ -113,8 +124,8 @@
     }
 
     .lang-btn {
-      padding: 7px 13px;
-      font-size: 13px;
+      padding: 7px 12px;
+      font-size: 12.5px;
       border: 2px solid var(--accent);
       border-radius: 8px;
       cursor: pointer;
@@ -122,6 +133,7 @@
       color: #e65100;
       font-weight: bold;
       transition: all 0.2s;
+      white-space: nowrap;
     }
 
     .lang-btn:hover {
