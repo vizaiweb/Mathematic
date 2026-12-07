@@ -35,7 +35,7 @@
       color: var(--text);
     }
 
-    /* 專業頂部品牌列：單行排列 */
+    /* 專業頂部品牌列：確保 Print / PDF 按鈕不因擠壓而消失 */
     .site-header {
       width: 100%;
       max-width: 820px;
@@ -48,9 +48,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       margin-bottom: 18px;
-      overflow-x: auto;
     }
 
     .brand-box {
@@ -58,7 +57,7 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
-      flex: 1 1 auto;
+      flex: 1 1 220px;
     }
 
     .brand-badge {
@@ -86,7 +85,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       flex-shrink: 0;
     }
 
@@ -790,31 +789,40 @@
       }
 
       .ws-header {
-        border-bottom: 2px solid #1e293b;
-        padding-bottom: 3mm;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 2.5mm;
         margin-bottom: 3mm;
         display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
+        flex-direction: column;
+        gap: 1.5mm;
       }
 
       .ws-title {
-        font-size: 15pt;
+        font-size: 14.5pt;
         font-weight: 800;
         color: #0f172a;
+        line-height: 1.2;
+      }
+
+      .ws-subrow {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8mm;
       }
 
       .ws-subtitle {
-        font-size: 10pt;
-        color: #334155;
-        margin-top: 1mm;
+        font-size: 9.5pt;
+        font-weight: 500;
+        color: #475569;
       }
 
       .ws-meta {
         font-size: 9.5pt;
+        font-weight: 600;
         color: #1e293b;
         text-align: right;
-        line-height: 1.6;
+        white-space: nowrap;
       }
 
       /* 橫排 4 題 × 豎排 5 題（共 20 格） */
@@ -1276,7 +1284,7 @@
         },
         wsTitle: 'MathLab Pro — Practice Worksheet (20 Questions)',
         wsAnswerTitle: 'MathLab Pro — Answer Key (20 Questions)',
-        wsNameDate: 'Name: _______________  Date: ___________  Score: ____ / 20',
+        wsNameDate: 'Name: _________  Date: _________  Score: ____ / 20',
         wsFooter: 'A4 Printable Worksheet • 4 Columns × 5 Rows (20 Unique Questions)',
         footerCopy: '© 2026 MathLab Pro — Educational Practice Tool.',
         footerDisclaimer: 'Educational use only. Please verify calculations for formal assessments.',
@@ -1443,16 +1451,16 @@
           if (item.tplVariant === 1) return `${grp}於 ${startStr} 開始，持續了 ${durStr}，是什麼時候結束的？`;
           return `${n}於 ${startStr} 開始${actE}，進行了 ${durStr}，是什麼時候結束的？`;
         },
-        wsTitle: 'MathLab Pro — 數學練習工作紙（20 題）',
-        wsAnswerTitle: 'MathLab Pro — 參考答案卷（20 題）',
-        wsNameDate: '姓名：______________  日期：__________  得分：____ / 20',
-        wsFooter: 'A4 列印工作紙 • 橫排 4 題 × 豎排 5 題（共 20 題不重複）',
-        footerCopy: '© 2026 MathLab Pro — 互動數學學習與工作紙工具',
-        footerDisclaimer: '僅供學習與練習使用，正式測驗請以學校標準為準。',
-        privacyLabel: '隱私權說明',
-        termsLabel: '使用條款',
-        privacyText: '所有練習紀錄與手寫草稿皆於本機瀏覽器執行，不會上傳至伺服器。',
-        termsText: '歡迎個人與教學練習使用；請遵守所在地區廣告與網路平台規範。'
+        wsTitle: 'MathLab Pro — Practice Worksheet (20 Questions)',
+        wsAnswerTitle: 'MathLab Pro — Answer Key (20 Questions)',
+        wsNameDate: 'Name: _________  Date: _________  Score: ____ / 20',
+        wsFooter: 'A4 Printable Worksheet • 4 Columns × 5 Rows (20 Unique Questions)',
+        footerCopy: '© 2026 MathLab Pro — Educational Practice Tool.',
+        footerDisclaimer: 'Educational use only. Please verify calculations for formal assessments.',
+        privacyLabel: 'Privacy Policy',
+        termsLabel: 'Terms of Use',
+        privacyText: 'All practice data and scratchpad drawings run locally in your browser without server storage.',
+        termsText: 'Free for personal and classroom practice. Do not scrape or redistribute commercial ad-enabled builds.'
       }
     };
 
@@ -1708,11 +1716,11 @@
       let html = `
         <div class="ws-page">
           <div class="ws-header">
-            <div>
-              <div class="ws-title">${dict.wsTitle}</div>
+            <div class="ws-title">${dict.wsTitle}</div>
+            <div class="ws-subrow">
               <div class="ws-subtitle">${modeLabel}</div>
+              <div class="ws-meta">${dict.wsNameDate}</div>
             </div>
-            <div class="ws-meta">${dict.wsNameDate}</div>
           </div>
           <div class="ws-grid-4x5">${questionsGridHtml}</div>
           <div class="ws-footer">
@@ -1733,11 +1741,11 @@
         html += `
           <div class="ws-page">
             <div class="ws-header">
-              <div>
-                <div class="ws-title">${dict.wsAnswerTitle}</div>
+              <div class="ws-title">${dict.wsAnswerTitle}</div>
+              <div class="ws-subrow">
                 <div class="ws-subtitle">${modeLabel}</div>
+                <div class="ws-meta">Answer Key • 20 Questions</div>
               </div>
-              <div class="ws-meta">Answer Key • 20 Questions</div>
             </div>
             <div class="ws-grid-4x5">${answersGridHtml}</div>
             <div class="ws-footer">
