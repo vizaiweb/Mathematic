@@ -900,14 +900,48 @@
         padding: 1mm 3mm 1mm 2mm;
       }
 
+      /* 長度單位列印格子排版 */
+      .ws-len-conv-box {
+        font-size: 11.5pt;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.4;
+        margin: 1.5mm 0 1mm;
+        word-break: break-word;
+      }
+
+      .ws-len-blank {
+        display: inline-block;
+        min-width: 14mm;
+        border-bottom: 1.5px solid #0f172a;
+        text-align: center;
+      }
+
+      .ws-len-ctx-box {
+        font-size: 9.2pt;
+        font-weight: 500;
+        color: #0f172a;
+        line-height: 1.32;
+        margin: 1mm 0;
+      }
+
+      .ws-len-choices {
+        font-size: 8.5pt;
+        font-weight: 700;
+        color: #334155;
+        margin-top: auto;
+        padding-top: 1mm;
+      }
+
       /* 答案頁樣式 */
       .ws-ans-text {
         font-family: "Courier New", Courier, monospace;
-        font-size: 13pt;
+        font-size: 12pt;
         font-weight: bold;
         color: #0f172a;
         margin: auto 0;
         text-align: center;
+        line-height: 1.35;
       }
 
       .ws-footer {
@@ -1122,6 +1156,7 @@
   <script>
     /* ================= 1. 雙語字典（預設英文 'en'） ================= */
     let currentLang = 'en';
+    let activeTab = 'muldiv';
 
     const i18n = {
       en: {
@@ -1284,6 +1319,9 @@
         },
         wsTitle: 'MathLab Pro — Practice Worksheet (20 Questions)',
         wsAnswerTitle: 'MathLab Pro — Answer Key (20 Questions)',
+        wsLenTitle: 'MathLab Pro — Length Conversion Worksheet (20 Questions)',
+        wsLenAnswerTitle: 'MathLab Pro — Length Conversion Answer Key (20 Questions)',
+        wsLenSubtitle: 'Part 1: Unit Conversion (12 Questions) • Part 2: Choose the Right Unit (8 Questions)',
         wsNameDate: 'Name: _________  Date: _________  Score: ____ / 20',
         wsFooter: 'A4 Printable Worksheet • 4 Columns × 5 Rows (20 Unique Questions)',
         footerCopy: '© 2026 MathLab Pro — Educational Practice Tool.',
@@ -1300,8 +1338,8 @@
         printPdf: '🖨️ 列印 / 匯出 PDF',
         langBtn: 'English (EN)',
         tabMulDiv: '99 乘除法練習',
-        tabLength: '長度單位轉換（12 題）',
-        tabTime: '時鐘加減練習（8 題）',
+        tabLength: '長度單位轉換',
+        tabTime: '時鐘加減練習',
         adTop: '頂部橫幅廣告預留位（不干擾作答區）',
         adBottom: '底部展示廣告預留位（列印時自動隱藏）',
         mulTitle: '99 乘法表（點擊格子顯示答案）',
@@ -1453,6 +1491,9 @@
         },
         wsTitle: 'MathLab Pro — Practice Worksheet (20 Questions)',
         wsAnswerTitle: 'MathLab Pro — Answer Key (20 Questions)',
+        wsLenTitle: 'MathLab Pro — Length Conversion Worksheet (20 Questions)',
+        wsLenAnswerTitle: 'MathLab Pro — Length Conversion Answer Key (20 Questions)',
+        wsLenSubtitle: 'Part 1: Unit Conversion (12 Questions) • Part 2: Choose the Right Unit (8 Questions)',
         wsNameDate: 'Name: _________  Date: _________  Score: ____ / 20',
         wsFooter: 'A4 Printable Worksheet • 4 Columns × 5 Rows (20 Unique Questions)',
         footerCopy: '© 2026 MathLab Pro — Educational Practice Tool.',
@@ -1605,6 +1646,7 @@
 
     /* ================= 2. 分頁切換 ================= */
     function switchTab(tab) {
+      activeTab = tab;
       document.getElementById('page-muldiv').style.display = tab === 'muldiv' ? 'flex' : 'none';
       document.getElementById('page-length').style.display = tab === 'length' ? 'flex' : 'none';
       document.getElementById('page-time').style.display = tab === 'time' ? 'flex' : 'none';
@@ -1678,13 +1720,55 @@
       return list;
     }
 
-    function printWorksheet() {
-      const dict = t();
-      const mode = document.getElementById('difficulty').value;
-      const modeLabel = dict.modes[mode] || mode;
-      const includeKey = document.getElementById('include-answer-key').checked;
-      const problems = generate20UniqueProblems(mode);
+    // 長度轉換 PDF 工作紙：Part 1 (12 Qs) + Part 2 (8 Qs) = 20 Qs，與乘除法相同 4×5 格局
+    function generate20LengthProblems(dict) {
+      const items = [];
+      const seen = new Set();
 
+      // Part 1: 12 unique Unit Conversion questions
+      let guard = 0;
+      while (items.length < 12 && guard < 1000) {
+        guard++;
+        const genIdx = items.length % convGenerators.length;
+        const q = convGenerators[genIdx]();
+        const key = `conv:${q.kind}:${q.a}:${q.b}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          const prompt = dict.formatConvPrompt(q, dict.units);
+          items.push({
+            kind: 'conv',
+            partLabel: 'Part 1',
+            prompt,
+            suffixUnit: dict.units[q.suffixUnit],
+            ansText: `${prompt} ${q.ans} ${dict.units[q.suffixUnit]}`
+          });
+        }
+      }
+
+      // Part 2: 8 unique Choose the Right Unit questions
+      const specOrder = pickShuffledIndices(lenContextSpecs.length, 8);
+      const nameOrder = pickShuffledIndices(dict.lenPools.names.length, 8);
+      for (let i = 0; i < 8; i++) {
+        const spec = lenContextSpecs[specOrder[i]];
+        const poolArr = dict.lenPools[spec.poolKey] || dict.lenPools.names;
+        const objIdx = Math.floor(Math.random() * poolArr.length);
+        const sentence = dict.formatLenContext(
+          { specIdx: specOrder[i], nameIdx: nameOrder[i], objIdx, tplId: spec.tplId, val: spec.val },
+          dict.lenPools
+        );
+        items.push({
+          kind: 'ctx',
+          partLabel: 'Part 2',
+          sentence,
+          choicesText: `${dict.units.m} / ${dict.units.cm} / ${dict.units.mm}`,
+          ansText: `${dict.units[spec.ans]}`
+        });
+      }
+
+      return items;
+    }
+
+    function renderWorksheetPages(title, subtitle, rightMeta, problems, includeKey, dict) {
       const questionsGridHtml = problems.map((p, idx) => {
         if (p.type === 'mul') {
           return `
@@ -1697,7 +1781,8 @@
               <div class="ws-work-space"></div>
             </div>
           `;
-        } else {
+        }
+        if (p.type === 'div') {
           return `
             <div class="ws-cell">
               <div class="ws-qnum">(${idx + 1})</div>
@@ -1711,15 +1796,34 @@
             </div>
           `;
         }
+        if (p.kind === 'conv') {
+          return `
+            <div class="ws-cell">
+              <div class="ws-qnum">(${idx + 1}) ${p.partLabel}</div>
+              <div class="ws-len-conv-box">
+                <div>${p.prompt}</div>
+                <div style="margin-top: 2mm;"><span class="ws-len-blank"></span> ${p.suffixUnit}</div>
+              </div>
+              <div class="ws-work-space"></div>
+            </div>
+          `;
+        }
+        return `
+          <div class="ws-cell">
+            <div class="ws-qnum">(${idx + 1}) ${p.partLabel}</div>
+            <div class="ws-len-ctx-box">${p.sentence}</div>
+            <div class="ws-len-choices">[ ${p.choicesText} ]</div>
+          </div>
+        `;
       }).join('');
 
       let html = `
         <div class="ws-page">
           <div class="ws-header">
-            <div class="ws-title">${dict.wsTitle}</div>
+            <div class="ws-title">${title}</div>
             <div class="ws-subrow">
-              <div class="ws-subtitle">${modeLabel}</div>
-              <div class="ws-meta">${dict.wsNameDate}</div>
+              <div class="ws-subtitle">${subtitle}</div>
+              <div class="ws-meta">${rightMeta}</div>
             </div>
           </div>
           <div class="ws-grid-4x5">${questionsGridHtml}</div>
@@ -1733,7 +1837,7 @@
       if (includeKey) {
         const answersGridHtml = problems.map((p, idx) => `
           <div class="ws-cell">
-            <div class="ws-qnum">(${idx + 1})</div>
+            <div class="ws-qnum">(${idx + 1})${p.partLabel ? ' ' + p.partLabel : ''}</div>
             <div class="ws-ans-text">${p.ansText}</div>
           </div>
         `).join('');
@@ -1741,9 +1845,9 @@
         html += `
           <div class="ws-page">
             <div class="ws-header">
-              <div class="ws-title">${dict.wsAnswerTitle}</div>
+              <div class="ws-title">${includeKey === 'len' ? dict.wsLenAnswerTitle : dict.wsAnswerTitle}</div>
               <div class="ws-subrow">
-                <div class="ws-subtitle">${modeLabel}</div>
+                <div class="ws-subtitle">${subtitle}</div>
                 <div class="ws-meta">Answer Key • 20 Questions</div>
               </div>
             </div>
@@ -1754,6 +1858,38 @@
             </div>
           </div>
         `;
+      }
+
+      return html;
+    }
+
+    function printWorksheet() {
+      const dict = t();
+      const includeKey = document.getElementById('include-answer-key').checked;
+      let html = '';
+
+      if (activeTab === 'length') {
+        const problems = generate20LengthProblems(dict);
+        html = renderWorksheetPages(
+          dict.wsLenTitle,
+          dict.wsLenSubtitle,
+          dict.wsNameDate,
+          problems,
+          includeKey ? 'len' : false,
+          dict
+        );
+      } else {
+        const mode = document.getElementById('difficulty').value;
+        const modeLabel = dict.modes[mode] || mode;
+        const problems = generate20UniqueProblems(mode);
+        html = renderWorksheetPages(
+          dict.wsTitle,
+          modeLabel,
+          dict.wsNameDate,
+          problems,
+          includeKey ? 'muldiv' : false,
+          dict
+        );
       }
 
       const container = document.getElementById('print-worksheet-container');
@@ -2569,3 +2705,4 @@
 
 </body>
 </html>
+```[cite: 7]
