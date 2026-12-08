@@ -1324,7 +1324,7 @@
         wsLenSubtitle: 'Part 1: Unit Conversion • Part 2: Choose the Right Unit',
         wsTimeTitle: 'MathLab Pro — Clock Time Worksheet',
         wsTimeAnswerTitle: 'MathLab Pro — Clock Time Answer Key',
-        wsTimeSubtitle: 'Part 1: Time Calculation (12 Qs) • Part 2: Word Problems (8 Qs)',
+        wsTimeSubtitle: 'Part 1: Time Calculation• Part 2: Word Problems',
         wsNameDate: 'Name: _________  Date: _________  Score: ____ / 20',
         wsFooter: 'A4 Printable Worksheet • 4 Columns × 5 Rows',
         footerCopy: '© 2026 MathLab Pro — Educational Practice Tool.',
@@ -1930,7 +1930,7 @@
       if (keyMode) {
         const answersGridHtml = problems.map((p, idx) => `
           <div class="ws-cell">
-            <div class="ws-qnum">(${idx + 1})${p.partLabel ? ' ' + p.partLabel : ''}</div>
+            <div class="ws-qnum">(${idx + 1})</div>
             <div class="ws-ans-text">${p.ansText}</div>
           </div>
         `).join('');
