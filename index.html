@@ -1867,7 +1867,7 @@
         if (p.kind === 'conv') {
           return `
             <div class="ws-cell">
-              <div class="ws-qnum">(${idx + 1}) ${p.partLabel}</div>
+              <div class="ws-qnum">(${idx + 1})</div>
               <div class="ws-len-conv-box">
                 <div>${p.prompt}</div>
                 <div style="margin-top: 2mm;"><span class="ws-len-blank"></span> ${p.suffixUnit}</div>
@@ -1879,7 +1879,7 @@
         if (p.kind === 'ctx') {
           return `
             <div class="ws-cell">
-              <div class="ws-qnum">(${idx + 1}) ${p.partLabel}</div>
+              <div class="ws-qnum">(${idx + 1})</div>
               <div class="ws-len-ctx-box">${p.sentence}</div>
               <div class="ws-len-choices">[ ${p.choicesText} ]</div>
             </div>
@@ -1888,7 +1888,7 @@
         if (p.kind === 'time_num') {
           return `
             <div class="ws-cell">
-              <div class="ws-qnum">(${idx + 1}) ${p.partLabel}</div>
+              <div class="ws-qnum">(${idx + 1})</div>
               <div class="ws-len-conv-box">
                 <div>${p.line1}</div>
                 <div style="margin-top: 2mm;">${p.line2}</div>
@@ -1899,7 +1899,7 @@
         }
         return `
           <div class="ws-cell">
-            <div class="ws-qnum">(${idx + 1}) ${p.partLabel}</div>
+            <div class="ws-qnum">(${idx + 1})</div>
             <div class="ws-len-ctx-box">${p.sentence}</div>
             <div class="ws-len-choices"><span class="ws-len-blank" style="min-width: 24mm;"></span></div>
           </div>
