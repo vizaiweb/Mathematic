@@ -900,12 +900,12 @@
         padding: 1mm 3mm 1mm 2mm;
       }
 
-      /* 長度單位列印格子排版 */
+      /* 長度單位與時間數字題列印格子排版 */
       .ws-len-conv-box {
-        font-size: 11.5pt;
+        font-size: 11pt;
         font-weight: 700;
         color: #0f172a;
-        line-height: 1.4;
+        line-height: 1.38;
         margin: 1.5mm 0 1mm;
         word-break: break-word;
       }
@@ -918,10 +918,10 @@
       }
 
       .ws-len-ctx-box {
-        font-size: 9.2pt;
+        font-size: 8.8pt;
         font-weight: 500;
         color: #0f172a;
-        line-height: 1.32;
+        line-height: 1.28;
         margin: 1mm 0;
       }
 
@@ -936,7 +936,7 @@
       /* 答案頁樣式 */
       .ws-ans-text {
         font-family: "Courier New", Courier, monospace;
-        font-size: 12pt;
+        font-size: 11.5pt;
         font-weight: bold;
         color: #0f172a;
         margin: auto 0;
@@ -1321,7 +1321,10 @@
         wsAnswerTitle: 'MathLab Pro — Answer Key',
         wsLenTitle: 'MathLab Pro — Length Conversion Worksheet',
         wsLenAnswerTitle: 'MathLab Pro — Length Conversion Answer Key',
-        wsLenSubtitle: 'Part 1: Unit Conversion• Part 2: Choose the Right Unit',
+        wsLenSubtitle: 'Part 1: Unit Conversion • Part 2: Choose the Right Unit',
+        wsTimeTitle: 'MathLab Pro — Clock Time Worksheet',
+        wsTimeAnswerTitle: 'MathLab Pro — Clock Time Answer Key',
+        wsTimeSubtitle: 'Part 1: Time Calculation (12 Qs) • Part 2: Word Problems (8 Qs)',
         wsNameDate: 'Name: _________  Date: _________  Score: ____ / 20',
         wsFooter: 'A4 Printable Worksheet • 4 Columns × 5 Rows',
         footerCopy: '© 2026 MathLab Pro — Educational Practice Tool.',
@@ -1494,6 +1497,9 @@
         wsLenTitle: 'MathLab Pro — Length Conversion Worksheet (20 Questions)',
         wsLenAnswerTitle: 'MathLab Pro — Length Conversion Answer Key (20 Questions)',
         wsLenSubtitle: 'Part 1: Unit Conversion (12 Questions) • Part 2: Choose the Right Unit (8 Questions)',
+        wsTimeTitle: 'MathLab Pro — Clock Time Worksheet (20 Questions)',
+        wsTimeAnswerTitle: 'MathLab Pro — Clock Time Answer Key (20 Questions)',
+        wsTimeSubtitle: 'Part 1: Time Calculation (12 Questions) • Part 2: Word Problems (8 Questions)',
         wsNameDate: 'Name: _________  Date: _________  Score: ____ / 20',
         wsFooter: 'A4 Printable Worksheet • 4 Columns × 5 Rows (20 Unique Questions)',
         footerCopy: '© 2026 MathLab Pro — Educational Practice Tool.',
@@ -1768,7 +1774,69 @@
       return items;
     }
 
-    function renderWorksheetPages(title, subtitle, rightMeta, problems, includeKey, dict) {
+    // 時鐘加減 PDF 工作紙：數字題 12 題 + 文字題 8 題 = 20 題，格式與 Length Conversion 一樣
+    function generate20TimeProblems(dict) {
+      const items = [];
+      const seen = new Set();
+
+      // Part 1: 12 unique numeric clock calculation questions
+      let guard = 0;
+      while (items.length < 12 && guard < 1000) {
+        guard++;
+        const m = generateOneMathTimeQuestion(items.length % 3);
+        const durStr = dict.formatDuration(m.durH, m.durM);
+        const startStr = format12H(m.startObj);
+        const endStr = format12H(m.endObj);
+        const key = `tnum:${m.mode}:${startStr}:${durStr}:${endStr}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          let promptLine1 = '';
+          let promptLine2 = '';
+          if (m.mode === 'add_end') {
+            promptLine1 = `${startStr} + ${durStr} =`;
+            promptLine2 = `<span class="ws-len-blank"></span>`;
+          } else if (m.mode === 'sub_start') {
+            promptLine1 = `${startStr} - ${durStr} =`;
+            promptLine2 = `<span class="ws-len-blank"></span>`;
+          } else {
+            promptLine1 = `<span class="ws-len-blank"></span> + ${durStr}`;
+            promptLine2 = `= ${endStr}`;
+          }
+          items.push({
+            kind: 'time_num',
+            partLabel: 'Part 1',
+            line1: promptLine1,
+            line2: promptLine2,
+            ansText: format12H(m.ansObj)
+          });
+        }
+      }
+
+      // Part 2: 8 unique story word problems
+      const asks = ['elapsed', 'start', 'end', 'elapsed', 'start', 'end', 'elapsed', 'start'];
+      const namesPick = pickShuffledIndices(dict.timePools.names.length, 8);
+      const placesPick = pickShuffledIndices(dict.timePools.travelFrom.length, 8);
+      const objsPick = pickShuffledIndices(dict.timePools.readBook.length, 8);
+
+      for (let i = 0; i < 8; i++) {
+        const w = generateOneWordTimeQuestion(asks[i], namesPick[i], placesPick[i], objsPick[i]);
+        const durStr = dict.formatDuration(w.durH, w.durM);
+        const startStr = format12H(w.startObj);
+        const endStr = format12H(w.endObj);
+        const sentence = dict.formatTimeWord(w, dict.timePools, durStr, startStr, endStr);
+        const ansText = w.ask === 'elapsed' ? durStr : format12H(w.ansObj);
+        items.push({
+          kind: 'time_word',
+          partLabel: 'Part 2',
+          sentence,
+          ansText
+        });
+      }
+
+      return items;
+    }
+
+    function renderWorksheetPages(title, subtitle, rightMeta, problems, keyMode, dict) {
       const questionsGridHtml = problems.map((p, idx) => {
         if (p.type === 'mul') {
           return `
@@ -1808,14 +1876,39 @@
             </div>
           `;
         }
+        if (p.kind === 'ctx') {
+          return `
+            <div class="ws-cell">
+              <div class="ws-qnum">(${idx + 1}) ${p.partLabel}</div>
+              <div class="ws-len-ctx-box">${p.sentence}</div>
+              <div class="ws-len-choices">[ ${p.choicesText} ]</div>
+            </div>
+          `;
+        }
+        if (p.kind === 'time_num') {
+          return `
+            <div class="ws-cell">
+              <div class="ws-qnum">(${idx + 1}) ${p.partLabel}</div>
+              <div class="ws-len-conv-box">
+                <div>${p.line1}</div>
+                <div style="margin-top: 2mm;">${p.line2}</div>
+              </div>
+              <div class="ws-work-space"></div>
+            </div>
+          `;
+        }
         return `
           <div class="ws-cell">
             <div class="ws-qnum">(${idx + 1}) ${p.partLabel}</div>
             <div class="ws-len-ctx-box">${p.sentence}</div>
-            <div class="ws-len-choices">[ ${p.choicesText} ]</div>
+            <div class="ws-len-choices"><span class="ws-len-blank" style="min-width: 24mm;"></span></div>
           </div>
         `;
       }).join('');
+
+      let answerTitleText = dict.wsAnswerTitle;
+      if (keyMode === 'len') answerTitleText = dict.wsLenAnswerTitle;
+      if (keyMode === 'time') answerTitleText = dict.wsTimeAnswerTitle;
 
       let html = `
         <div class="ws-page">
@@ -1829,12 +1922,12 @@
           <div class="ws-grid-4x5">${questionsGridHtml}</div>
           <div class="ws-footer">
             <span>${dict.wsFooter}</span>
-            <span>Page 1${includeKey ? ' / 2' : ' / 1'}</span>
+            <span>Page 1${keyMode ? ' / 2' : ' / 1'}</span>
           </div>
         </div>
       `;
 
-      if (includeKey) {
+      if (keyMode) {
         const answersGridHtml = problems.map((p, idx) => `
           <div class="ws-cell">
             <div class="ws-qnum">(${idx + 1})${p.partLabel ? ' ' + p.partLabel : ''}</div>
@@ -1845,7 +1938,7 @@
         html += `
           <div class="ws-page">
             <div class="ws-header">
-              <div class="ws-title">${includeKey === 'len' ? dict.wsLenAnswerTitle : dict.wsAnswerTitle}</div>
+              <div class="ws-title">${answerTitleText}</div>
               <div class="ws-subrow">
                 <div class="ws-subtitle">${subtitle}</div>
                 <div class="ws-meta">Answer Key • 20 Questions</div>
@@ -1876,6 +1969,16 @@
           dict.wsNameDate,
           problems,
           includeKey ? 'len' : false,
+          dict
+        );
+      } else if (activeTab === 'time') {
+        const problems = generate20TimeProblems(dict);
+        html = renderWorksheetPages(
+          dict.wsTimeTitle,
+          dict.wsTimeSubtitle,
+          dict.wsNameDate,
+          problems,
+          includeKey ? 'time' : false,
           dict
         );
       } else {
